@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWH Report Builder</title>
+<style>
+:root {
+  --navy:#1a2a4a; --navy-deep:#0f1c33; --navy-mid:#243559;
+  --red:#c0202a; --red-light:#fbeaea; --red-mid:#a01820;
+  --silver:#d6dae2; --silver-lt:#eef0f4; --white:#ffffff;
+  --bg:#f4f5f8; --ink:#1a1c22; --ink-2:#3a3d48; --ink-3:#6b6e7a; --ink-4:#9ea2ae;
+  --border:#dde0e8; --border-str:#c4c8d4;
+  --amber:#c47a10; --amber-lt:#fef4e0;
+  --green:#1a6e44; --green-lt:#e3f4ec;
+  --blue-acc:#1a5fa8; --blue-lt:#e6eef9;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Aptos',Calibri,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55;min-height:100vh;}
+
+/* ── LOGIN SCREEN ── */
+.login-screen{min-height:100vh;background:linear-gradient(145deg,#dde2ec 0%,#eef0f5 50%,#e4e8f2 100%);display:flex;align-items:center;justify-content:center;padding:20px;}
+.login-card{background:var(--white);border-radius:18px;width:100%;max-width:400px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.45);}
+.login-header{background:var(--navy-deep);padding:36px 36px 28px;text-align:center;}
+.login-logo-text{font-size:22px;font-weight:700;color:#fff;letter-spacing:-.01em;}
+.login-logo-sub{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#e8626a;margin-top:4px;}
+.login-divider{height:1px;background:rgba(255,255,255,.1);margin:20px 0 0;}
+.login-badge{display:inline-block;margin-top:16px;padding:4px 14px;background:rgba(192,32,42,.2);border:1px solid rgba(192,32,42,.4);border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ffffff;}
+.login-body{padding:32px 36px 36px;}
+.login-title{font-size:18px;font-weight:700;color:var(--navy-deep);margin-bottom:4px;}
+.login-sub{font-size:13px;color:var(--ink-3);margin-bottom:24px;}
+.login-field{margin-bottom:16px;}
+.login-label{display:block;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px;}
+.login-input{width:100%;padding:10px 14px;border:1.5px solid var(--border-str);border-radius:9px;font-size:14px;color:var(--ink);font-family:inherit;transition:border-color .15s,box-shadow .15s;}
+.login-input:focus{outline:none;border-color:var(--navy-mid);box-shadow:0 0 0 3px rgba(26,42,74,.08);}
+.login-error{background:var(--red-light);border:1px solid rgba(192,32,42,.25);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none;}
+.login-btn{width:100%;padding:12px;background:var(--navy);color:#fff;border:none;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:4px;font-family:inherit;}
+.login-btn:hover{background:var(--navy-mid);}
+.login-footer{text-align:center;padding:14px;border-top:1px solid var(--border);font-size:12px;color:var(--ink-4);}
+
+/* ── TOP BAR ── */
+.topbar{background:var(--navy-deep);display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3);}
+.topbar-brand{display:flex;align-items:center;gap:14px;}
+.topbar-logo-text{font-size:18px;font-weight:700;color:#fff;letter-spacing:-.01em;}
+.topbar-logo-sub{font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin-top:1px;}
+.topbar-divider{width:1px;height:32px;background:rgba(255,255,255,.15);}
+.topbar-title{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.topbar-avatar{width:30px;height:30px;border-radius:50%;background:var(--navy-mid);border:2px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:rgba(255,255,255,.8);}
+.topbar-username{font-size:13px;font-weight:600;color:rgba(255,255,255,.65);}
+.topbar-link{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.4);text-decoration:none;padding:6px 12px;border:1.5px solid rgba(255,255,255,.15);border-radius:7px;transition:.15s;cursor:pointer;background:none;font-family:inherit;}
+.topbar-link:hover{color:rgba(255,255,255,.75);border-color:rgba(255,255,255,.3);}
+
+/* ── PROGRESS STEPS ── */
+.steps-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 40px;}
+.steps{display:flex;align-items:stretch;}
+.step{display:flex;align-items:center;gap:9px;padding:16px 20px;border-bottom:3px solid transparent;opacity:.4;transition:.2s;}
+.step.active{opacity:1;border-bottom-color:var(--red);}
+.step.done{opacity:.65;border-bottom-color:var(--navy-mid);}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--silver-lt);border:1.5px solid var(--border-str);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--ink-3);flex-shrink:0;}
+.step.active .step-num{background:var(--red);border-color:var(--red);color:#fff;}
+.step.done .step-num{background:var(--navy);border-color:var(--navy);color:#fff;}
+.step-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap;}
+.step.active .step-label{color:var(--ink);}
+.steps-sep{width:24px;height:1px;background:var(--border);align-self:center;flex-shrink:0;}
+
+/* ── MAIN ── */
+.app-shell{display:none;}
+.app-shell.visible{display:block;}
+.main{max-width:860px;margin:0 auto;padding:40px 20px 80px;}
+
+/* ── PANELS ── */
+.panel{background:var(--white);border:1px solid var(--border-str);border-radius:14px;overflow:hidden;margin-bottom:20px;}
+.panel-head{padding:22px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.panel-icon{width:36px;height:36px;border-radius:9px;background:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.panel-title{font-size:16px;font-weight:700;color:var(--navy-deep);}
+.panel-sub{font-size:13px;color:var(--ink-3);margin-top:2px;}
+.panel-body{padding:24px 28px;}
+
+/* ── FORM ELEMENTS ── */
+.field{margin-bottom:18px;}
+.field:last-child{margin-bottom:0;}
+.field-label{display:block;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px;}
+.field-label span{color:var(--red);}
+.field-input{width:100%;padding:9px 13px;border:1.5px solid var(--border-str);border-radius:8px;font-size:14px;color:var(--ink);background:var(--white);transition:border-color .15s,box-shadow .15s;font-family:inherit;}
+.field-input:focus{outline:none;border-color:var(--navy-mid);box-shadow:0 0 0 3px rgba(26,42,74,.08);}
+.field-hint{font-size:12px;color:var(--ink-4);margin-top:5px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* ── TOGGLE ── */
+.toggle-group{display:flex;gap:10px;flex-wrap:wrap;}
+.toggle-btn{display:flex;align-items:center;gap:8px;padding:10px 18px;border:2px solid var(--border-str);border-radius:9px;cursor:pointer;transition:.15s;user-select:none;font-weight:700;font-size:14px;color:var(--ink-3);}
+.toggle-btn:hover{border-color:var(--navy-mid);color:var(--ink);}
+.toggle-btn.selected{border-color:var(--navy);background:var(--navy);color:#fff;}
+
+/* ── DROP ZONE ── */
+.drop-zone{border:2px dashed var(--border-str);border-radius:12px;padding:40px;text-align:center;transition:.2s;cursor:pointer;position:relative;}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--navy-mid);background:var(--blue-lt);}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.drop-zone-icon{font-size:36px;margin-bottom:12px;opacity:.35;}
+.drop-zone-title{font-size:16px;font-weight:700;color:var(--ink);}
+.drop-zone-sub{font-size:13px;color:var(--ink-3);margin-top:4px;}
+
+/* ── FILE LIST ── */
+.file-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+.file-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--silver-lt);border:1px solid var(--border);border-radius:9px;}
+.file-item-icon{font-size:18px;flex-shrink:0;}
+.file-item-name{font-size:13px;font-weight:700;color:var(--ink);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.file-item-size{font-size:12px;color:var(--ink-4);flex-shrink:0;}
+.file-item-remove{width:22px;height:22px;border-radius:50%;background:none;border:none;cursor:pointer;color:var(--ink-4);font-size:14px;display:flex;align-items:center;justify-content:center;transition:.1s;}
+.file-item-remove:hover{background:var(--red-light);color:var(--red);}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:.15s;letter-spacing:.02em;font-family:inherit;}
+.btn-primary{background:var(--navy);color:#fff;}
+.btn-primary:hover{background:var(--navy-mid);}
+.btn-primary:disabled{background:var(--border-str);color:var(--ink-4);cursor:not-allowed;}
+.btn-outline{background:none;color:var(--ink-2);border:1.5px solid var(--border-str);}
+.btn-outline:hover{border-color:var(--navy);color:var(--navy);}
+.btn-green{background:var(--green);color:#fff;}
+.btn-green:hover{background:#145c39;}
+.btn-green:disabled{background:var(--border-str);color:var(--ink-4);cursor:not-allowed;}
+.btn-lg{padding:13px 30px;font-size:15px;border-radius:10px;}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+
+/* ── BUILD LOG ── */
+.build-log{background:#0f1c33;border-radius:10px;padding:18px 20px;font-family:monospace;font-size:12.5px;line-height:1.8;color:rgba(255,255,255,.75);max-height:280px;overflow-y:auto;}
+.log-line{display:flex;gap:10px;align-items:flex-start;}
+.log-time{color:rgba(255,255,255,.3);flex-shrink:0;width:52px;}
+.log-msg{flex:1;word-break:break-word;}
+.log-ok{color:#4ade80;}.log-warn{color:#fbbf24;}.log-err{color:#f87171;}.log-info{color:#93c5fd;}.log-dim{color:rgba(255,255,255,.35);}
+
+/* ── PROGRESS ── */
+.progress-track{height:6px;background:var(--border);border-radius:6px;overflow:hidden;margin:12px 0 4px;}
+.progress-fill{height:100%;background:var(--navy);border-radius:6px;transition:width .4s ease;}
+.progress-label{font-size:12px;color:var(--ink-3);}
+
+/* ── STATUS CHIPS ── */
+.status-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;}
+.status-chip.building{background:var(--blue-lt);color:var(--blue-acc);}
+.status-chip.done{background:var(--green-lt);color:var(--green);}
+.status-chip.error{background:var(--red-light);color:var(--red);}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.dot.pulse{animation:pulse 1.2s infinite;}
+.status-chip.building .dot{background:var(--blue-acc);}
+.status-chip.done .dot{background:var(--green);}
+.status-chip.error .dot{background:var(--red);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* ── PREVIEW ── */
+.preview-wrap{border:1px solid var(--border-str);border-radius:12px;overflow:hidden;}
+.preview-toolbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--silver-lt);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.preview-toolbar-title{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);flex:1;}
+.preview-frame{width:100%;height:620px;border:none;background:var(--white);}
+
+/* ── APPROVAL ── */
+.approval-options{display:flex;flex-direction:column;gap:12px;}
+.approval-card{border:2px solid var(--border-str);border-radius:11px;padding:18px 20px;cursor:pointer;transition:.15s;}
+.approval-card:hover{border-color:var(--navy-mid);}
+.approval-card.selected.approve{border-color:var(--green);background:var(--green-lt);}
+.approval-card.selected.change{border-color:var(--amber);background:var(--amber-lt);}
+.approval-card-head{display:flex;align-items:center;gap:10px;}
+.approval-card-icon{font-size:20px;}
+.approval-card-title{font-size:15px;font-weight:700;color:var(--ink);}
+.approval-card-sub{font-size:13px;color:var(--ink-3);margin-top:2px;}
+.approval-textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border-str);border-radius:8px;font-size:14px;color:var(--ink);background:var(--white);font-family:inherit;resize:vertical;min-height:90px;margin-top:12px;transition:border-color .15s;}
+.approval-textarea:focus{outline:none;border-color:var(--amber);}
+
+/* ── PUBLISH ── */
+.publish-path{display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--silver-lt);border:1px solid var(--border);border-radius:9px;font-family:monospace;font-size:13px;color:var(--ink-2);word-break:break-all;}
+.success-banner{background:var(--green-lt);border:1.5px solid var(--green);border-radius:11px;padding:20px 24px;display:flex;align-items:center;gap:14px;}
+.success-icon{font-size:28px;flex-shrink:0;}
+.success-title{font-size:16px;font-weight:700;color:var(--green);}
+.success-body{font-size:13px;color:var(--ink-2);margin-top:3px;}
+
+/* ── ALERTS ── */
+.alert{padding:12px 16px;border-radius:9px;font-size:13px;display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;}
+.alert-warn{background:var(--amber-lt);border:1px solid rgba(196,122,16,.25);color:var(--amber);}
+.alert-info{background:var(--blue-lt);border:1px solid rgba(26,95,168,.2);color:var(--blue-acc);}
+.alert-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+
+/* ── UTILITY ── */
+.step-panel{display:none;}.step-panel.active{display:block;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════════ -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo-text">Served With Honor</div>
+      <div class="login-logo-sub">Care Team Operations</div>
+      <div class="login-divider"></div>
+      <div class="login-badge">Report Builder</div>
+    </div>
+    <div class="login-body">
+      <div class="login-title">Welcome back</div>
+      <div class="login-sub">Sign in to access the report builder</div>
+      <div class="login-error" id="login-error">Incorrect username or password. Please try again.</div>
+      <div class="login-field">
+        <label class="login-label">Username</label>
+        <input class="login-input" id="login-username" type="text" placeholder="Enter your username"
+          autocomplete="username" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="login-field">
+        <label class="login-label">Password</label>
+        <input class="login-input" id="login-password" type="password" placeholder="Enter your password"
+          autocomplete="current-password">
+      </div>
+      <button class="login-btn" onclick="doLogin()">Sign In</button>
+    </div>
+    <div class="login-footer">Internal tool &nbsp;·&nbsp; SWH Care Team Operations</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MAIN APP
+════════════════════════════════════════ -->
+<div class="app-shell" id="app-shell">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div>
+        <div class="topbar-logo-text">Served With Honor</div>
+        <div class="topbar-logo-sub">Care Team Operations</div>
+      </div>
+      <div class="topbar-divider"></div>
+      <div class="topbar-title">Report Builder</div>
+    </div>
+    <div class="topbar-right">
+      <a class="topbar-link" href="https://swh-careteam.github.io/performance-reports/" target="_blank">↗ Reporting Hub</a>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="topbar-avatar" id="topbar-avatar">?</div>
+        <span class="topbar-username" id="topbar-username"></span>
+      </div>
+      <button class="topbar-link" onclick="doLogout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="steps-bar">
+    <div class="steps">
+      <div class="step active" id="step-ind-1"><div class="step-num">1</div><div class="step-label">Upload</div></div>
+      <div class="steps-sep"></div>
+      <div class="step" id="step-ind-2"><div class="step-num">2</div><div class="step-label">Build</div></div>
+      <div class="steps-sep"></div>
+      <div class="step" id="step-ind-3"><div class="step-num">3</div><div class="step-label">Review</div></div>
+      <div class="steps-sep"></div>
+      <div class="step" id="step-ind-4"><div class="step-num">4</div><div class="step-label">Publish</div></div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- ── STEP 1: UPLOAD ── -->
+    <div class="step-panel active" id="panel-1">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-icon" style="background:var(--blue-acc);">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <path d="M3 13v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M10 3v10M7 6l3-3 3 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="panel-title">Report Type & CSV Upload</div>
+            <div class="panel-sub">Select the reporting period and upload your Genesys Cloud CX exports</div>
+          </div>
+        </div>
+        <div class="panel-body">
+
+          <div class="field">
+            <label class="field-label">Report Type</label>
+            <div class="toggle-group">
+              <div class="toggle-btn selected" id="toggle-weekly" onclick="selectReportType('weekly')">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 7h14" stroke="currentColor" stroke-width="1.5"/><path d="M7 3v4M13 3v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Weekly Report
+              </div>
+              <div class="toggle-btn" id="toggle-monthly" onclick="selectReportType('monthly')">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 7h14" stroke="currentColor" stroke-width="1.5"/><path d="M7 3v4M13 3v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="12" r="2" stroke="currentColor" stroke-width="1.2"/></svg>
+                Monthly Report
+              </div>
+            </div>
+          </div>
+
+          <div class="field" id="weekly-hint">
+            <div class="alert alert-info" style="margin-bottom:0;">
+              <span class="alert-icon">📋</span>
+              <div>
+                <div style="font-weight:700;margin-bottom:8px;">Upload the following 9 Genesys Cloud CX CSV exports for the reporting week:</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;">
+                  <div style="display:flex;align-items:baseline;gap:6px;padding:3px 0;">
+                    <span style="color:var(--blue-acc);font-weight:700;flex-shrink:0;">1.</span>
+                    <span>Queue Performance <span style="font-weight:700;">(Voice, Email, Chat)</span></span>
+                  </div>
+                  <div style="display:flex;align-items:baseline;gap:6px;padding:3px 0;">
+                    <span style="color:var(--blue-acc);font-weight:700;flex-shrink:0;">2.</span>
+                    <span>Queue Performance <span style="font-weight:700;">(Callbacks)</span></span>
+                  </div>
+                  <div style="display:flex;align-items:baseline;gap:6px;padding:3px 0;">
+                    <span style="color:var(--blue-acc);font-weight:700;flex-shrink:0;">3.</span>
+                    <span>Agent Performance</span>
+                  </div>
+                  <div style="display:flex;align-items:baseline;gap:6px;padding:3px 0;">
+                    <span style="color:var(--blue-acc);font-weight:700;flex-shrink:0;">4.</span>
+                    <span>Agent Status</span>
+                  </div>
+                  <div style="display:flex;align-items:baseline;gap:6px;padding:3px 0;grid-column:1/-1;">
+                    <span style="color:var(--blue-acc);font-weight:700;flex-shrink:0;">5–9.</span>
+                    <span>Daily Interval Queue Performance <span style="font-weight:700;">(×5 days — for Busy Hour analysis)</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="field hidden" id="monthly-hint">
+            <div class="alert alert-info" style="margin-bottom:0;">
+              <span class="alert-icon">📋</span>
+              <div>Drop your 4 monthly Genesys Cloud CX export CSVs for the full calendar month.</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Reporting Period <span>*</span></label>
+            <div class="field-row">
+              <div class="field" style="margin-bottom:0;">
+                <input class="field-input" id="cfg-date-start" type="date">
+                <div class="field-hint" id="date-start-hint">Period start</div>
+              </div>
+              <div class="field" id="date-end-wrap" style="margin-bottom:0;">
+                <input class="field-input" id="cfg-date-end" type="date">
+                <div class="field-hint">Period end</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label">Upload CSV Files <span>*</span></label>
+            <div class="drop-zone" id="drop-zone">
+              <input type="file" id="file-input" multiple accept=".csv" onchange="handleFileSelect(event)">
+              <div class="drop-zone-icon">📂</div>
+              <div class="drop-zone-title">Drag &amp; drop CSV files here</div>
+              <div class="drop-zone-sub">or click to browse &nbsp;·&nbsp; Multiple files accepted</div>
+            </div>
+            <div class="file-list" id="file-list"></div>
+          </div>
+
+          <div class="btn-row" style="margin-top:20px;">
+            <button class="btn btn-primary btn-lg" id="build-btn" onclick="startBuild()" disabled>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 2l2.09 4.26L17 7.27l-3.5 3.41.83 4.82L10 13.27l-4.33 2.23.83-4.82L3 7.27l4.91-.71L10 2z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/></svg>
+              Build Report with Claude
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: BUILD ── -->
+    <div class="step-panel" id="panel-2">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-icon" style="background:var(--amber);">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="white" stroke-width="1.5"/><path d="M10 6v4l2.5 2.5" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div style="flex:1;">
+            <div class="panel-title">Generating Report</div>
+            <div class="panel-sub">Claude is analyzing your CSV data and building the HTML report</div>
+          </div>
+          <div class="status-chip building" id="build-status-chip">
+            <div class="dot pulse"></div>Building
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="progress-track">
+            <div class="progress-fill" id="build-progress" style="width:0%"></div>
+          </div>
+          <div class="progress-label" id="build-phase-label">Preparing…</div>
+          <div class="build-log" id="build-log" style="margin-top:14px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: REVIEW ── -->
+    <div class="step-panel" id="panel-3">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-icon" style="background:var(--navy-mid);">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M2 10s3.5-6 8-6 8 6 8 6-3.5 6-8 6-8-6-8-6z" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10" r="2.5" stroke="white" stroke-width="1.5"/></svg>
+          </div>
+          <div style="flex:1;">
+            <div class="panel-title">Review &amp; Approve</div>
+            <div class="panel-sub">Preview your report — approve or request changes before publishing</div>
+          </div>
+          <div class="status-chip done"><div class="dot"></div>Ready for review</div>
+        </div>
+        <div class="panel-body">
+          <div class="preview-wrap">
+            <div class="preview-toolbar">
+              <span class="preview-toolbar-title" id="preview-title">Report Preview</span>
+              <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="openPreviewNewTab()">Open in new tab ↗</button>
+              <button class="btn btn-outline" style="padding:5px 12px;font-size:12px;" onclick="downloadReport()">Download ↓</button>
+            </div>
+            <iframe id="preview-frame" class="preview-frame" sandbox="allow-scripts allow-same-origin"></iframe>
+          </div>
+
+          <div style="margin-top:24px;">
+            <div style="font-size:15px;font-weight:700;color:var(--navy-deep);margin-bottom:14px;">What would you like to do?</div>
+            <div class="approval-options">
+              <div class="approval-card approve selected" id="card-approve" onclick="selectApproval('approve')">
+                <div class="approval-card-head">
+                  <span class="approval-card-icon">✅</span>
+                  <div>
+                    <div class="approval-card-title">Approve &amp; Publish</div>
+                    <div class="approval-card-sub">Report looks good — proceed to publish to GitHub Pages</div>
+                  </div>
+                </div>
+              </div>
+              <div class="approval-card" id="card-change" onclick="selectApproval('change')">
+                <div class="approval-card-head">
+                  <span class="approval-card-icon">✏️</span>
+                  <div>
+                    <div class="approval-card-title">Request Changes</div>
+                    <div class="approval-card-sub">Describe what you'd like Claude to revise</div>
+                  </div>
+                </div>
+                <div id="change-textarea-wrap" style="display:none;">
+                  <textarea class="approval-textarea" id="change-feedback"
+                    placeholder="Describe what to change — e.g. 'Update the voice narrative to highlight the answer rate recovery' or 'Telemedica answer rate should be 33.7%, not 45%'"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:20px;">
+            <button class="btn btn-outline" onclick="startOver()">← Start Over</button>
+            <button class="btn btn-lg" id="approve-action-btn" style="background:var(--green);color:#fff;" onclick="handleApprovalAction()">
+              Proceed to Publish →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: PUBLISH ── -->
+    <div class="step-panel" id="panel-4">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-icon" style="background:var(--green);">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="white" stroke-width="1.5"/><polyline points="7,10 9,12 13,8" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="panel-title">Publish to GitHub Pages</div>
+            <div class="panel-sub">Confirm the file path and push to the reporting site</div>
+          </div>
+        </div>
+        <div class="panel-body">
+
+          <!-- SUCCESS -->
+          <div id="publish-success-wrap" style="display:none;">
+            <div class="success-banner">
+              <div class="success-icon">🎉</div>
+              <div>
+                <div class="success-title">Report Published!</div>
+                <div class="success-body" id="publish-success-body">Your report has been pushed to GitHub Pages.</div>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:20px;">
+              <a class="btn btn-outline" id="view-report-link" href="#" target="_blank">View Published Report ↗</a>
+              <a class="btn btn-outline" href="https://swh-careteam.github.io/performance-reports/" target="_blank">Reporting Hub ↗</a>
+              <button class="btn btn-primary" onclick="startOver()">Build Another Report</button>
+            </div>
+          </div>
+
+          <!-- FORM -->
+          <div id="publish-form-wrap">
+            <div class="field">
+              <label class="field-label">File will be published to</label>
+              <div class="publish-path">
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M3 6a2 2 0 0 1 2-2h2l2 2h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" stroke="var(--ink-3)" stroke-width="1.4"/></svg>
+                <span id="publish-path-display">—</span>
+              </div>
+              <div class="field-hint">Repository: <strong>swh-careteam/performance-reports</strong> &nbsp;·&nbsp; Branch: <strong>main</strong></div>
+            </div>
+            <div class="field">
+              <label class="field-label">Custom path <span style="color:var(--ink-4);font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+              <input class="field-input" id="custom-path" type="text" placeholder="e.g. Weekly Reports/Mar2026/03-28/2026-03-28.html">
+              <div class="field-hint">Leave blank to use the auto-detected path above</div>
+            </div>
+            <div class="alert alert-warn" id="publish-warn" style="display:none;">
+              <span class="alert-icon">⚠</span>
+              <span id="publish-warn-msg"></span>
+            </div>
+            <div class="btn-row" style="margin-top:20px;">
+              <button class="btn btn-outline" onclick="goToStep(3)">← Back to Review</button>
+              <button class="btn btn-green btn-lg" id="publish-btn" onclick="doPublish()">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M10 3v10M7 6l3-3 3 3" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15h14" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+                Publish to GitHub
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ██  CONFIGURATION — edit this block to set up       ██
+// ═══════════════════════════════════════════════════════
+
+// Anthropic API Key
+const ANTHROPIC_API_KEY = 'YOUR_ANTHROPIC_API_KEY_HERE';
+
+// GitHub Settings (fixed — no need to change)
+const GITHUB_TOKEN  = 'YOUR_GITHUB_TOKEN_HERE';
+const GITHUB_REPO   = 'swh-careteam/performance-reports';
+const GITHUB_BRANCH = 'main';
+
+// User Accounts — add/remove users here
+// Format: { username, password, displayName }
+const USERS = [
+  { username: 'mark',  password: 'SWH2026!', displayName: 'Mark'  },
+  { username: 'admin', password: 'Admin2026!', displayName: 'Admin' },
+  // Add more:
+  // { username: 'sarah', password: 'SWH2026!', displayName: 'Sarah' },
+];
+
+// ═══════════════════════════════════════════════════════
+// ██  END CONFIGURATION                               ██
+// ═══════════════════════════════════════════════════════
+
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+const state = {
+  currentUser: null,
+  reportType: 'weekly',
+  files: [],
+  dateStart: '',
+  dateEnd: '',
+  currentStep: 1,
+  generatedHTML: '',
+  approvalChoice: 'approve',
+  publishPath: '',
+};
+
+
+// ─────────────────────────────────────────────
+// LOGIN / LOGOUT
+// ─────────────────────────────────────────────
+document.getElementById('login-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+document.getElementById('login-username').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('login-password').focus();
+});
+
+function doLogin() {
+  const username = document.getElementById('login-username').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+  const user = USERS.find(u => u.username.toLowerCase() === username && u.password === password);
+  if (!user) {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-password').value = '';
+    document.getElementById('login-password').focus();
+    return;
+  }
+  state.currentUser = user;
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').classList.add('visible');
+  document.getElementById('topbar-avatar').textContent = user.displayName.charAt(0).toUpperCase();
+  document.getElementById('topbar-username').textContent = user.displayName;
+}
+
+function doLogout() {
+  state.currentUser = null;
+  state.files = [];
+  state.generatedHTML = '';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-shell').classList.remove('visible');
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('file-list').innerHTML = '';
+  document.getElementById('build-log').innerHTML = '';
+  updateBuildBtn();
+  goToStep(1);
+}
+
+
+// ─────────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────────
+function goToStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('panel-' + i).classList.toggle('active', i === n);
+    const ind = document.getElementById('step-ind-' + i);
+    ind.classList.remove('active', 'done');
+    if (i === n) ind.classList.add('active');
+    else if (i < n) ind.classList.add('done');
+  }
+  state.currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function startOver() {
+  state.files = [];
+  state.generatedHTML = '';
+  document.getElementById('file-list').innerHTML = '';
+  document.getElementById('build-log').innerHTML = '';
+  document.getElementById('change-feedback').value = '';
+  updateBuildBtn();
+  goToStep(1);
+}
+
+
+// ─────────────────────────────────────────────
+// REPORT TYPE TOGGLE
+// ─────────────────────────────────────────────
+function selectReportType(type) {
+  state.reportType = type;
+  document.getElementById('toggle-weekly').classList.toggle('selected', type === 'weekly');
+  document.getElementById('toggle-monthly').classList.toggle('selected', type === 'monthly');
+  document.getElementById('weekly-hint').classList.toggle('hidden', type !== 'weekly');
+  document.getElementById('monthly-hint').classList.toggle('hidden', type !== 'monthly');
+  document.getElementById('date-end-wrap').classList.toggle('hidden', type !== 'weekly');
+  document.getElementById('date-start-hint').textContent = type === 'weekly' ? 'Period start' : 'First day of month';
+}
+
+
+// ─────────────────────────────────────────────
+// FILE HANDLING
+// ─────────────────────────────────────────────
+const dropZone = document.getElementById('drop-zone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  processFiles([...e.dataTransfer.files]);
+});
+
+function handleFileSelect(e) {
+  processFiles([...e.target.files]);
+  document.getElementById('file-input').value = '';
+}
+
+function processFiles(files) {
+  const csvs = files.filter(f => f.name.toLowerCase().endsWith('.csv'));
+  if (!csvs.length) { alert('Please upload .csv files only.'); return; }
+  const promises = csvs.map(f => new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = ev => resolve({ name: f.name, size: f.size, content: ev.target.result });
+    reader.readAsText(f);
+  }));
+  Promise.all(promises).then(loaded => {
+    loaded.forEach(f => { if (!state.files.find(x => x.name === f.name)) state.files.push(f); });
+    renderFileList();
+    updateBuildBtn();
+  });
+}
+
+function removeFile(name) {
+  state.files = state.files.filter(f => f.name !== name);
+  renderFileList();
+  updateBuildBtn();
+}
+
+function renderFileList() {
+  const list = document.getElementById('file-list');
+  if (!state.files.length) { list.innerHTML = ''; return; }
+  list.innerHTML = state.files.map(f => `
+    <div class="file-item">
+      <span class="file-item-icon">📄</span>
+      <span class="file-item-name">${esc(f.name)}</span>
+      <span class="file-item-size">${(f.size/1024).toFixed(1)} KB</span>
+      <button class="file-item-remove" onclick="removeFile('${esc(f.name).replace(/'/g,'\\'+'\'')}')" title="Remove">✕</button>
+    </div>`).join('');
+}
+
+function updateBuildBtn() {
+  document.getElementById('build-btn').disabled = state.files.length === 0;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+
+// ─────────────────────────────────────────────
+// LOGGING & PROGRESS
+// ─────────────────────────────────────────────
+function log(msg, type = '') {
+  const el = document.getElementById('build-log');
+  const t = new Date().toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  el.innerHTML += `<div class="log-line"><span class="log-time">${t}</span><span class="log-msg log-${type}">${esc(msg)}</span></div>`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function setProgress(pct, label) {
+  document.getElementById('build-progress').style.width = pct + '%';
+  document.getElementById('build-phase-label').textContent = label;
+}
+
+function setStatus(type, text) {
+  const c = document.getElementById('build-status-chip');
+  c.className = 'status-chip ' + type;
+  c.innerHTML = `<div class="dot${type==='building'?' pulse':''}"></div>${text}`;
+}
+
+
+// ─────────────────────────────────────────────
+// SYSTEM PROMPT
+// ─────────────────────────────────────────────
+function makeSystemPrompt(reportType, dateLabel) {
+  return `You are a performance report generator for Served With Honor (SWH) Care Team Operations.
+Analyze Genesys Cloud CX performance CSV data and generate a complete, professional, styled HTML report.
+
+REPORT TYPE: ${reportType === 'weekly' ? 'Weekly Performance Report' : 'Monthly Performance Report'}
+PERIOD: ${dateLabel}
+
+RULES:
+1. Analyze ALL CSV data. Extract every metric, queue, agent, and data point.
+2. Generate a COMPLETE HTML file — <!DOCTYPE html> through </html>, nothing omitted.
+3. Inline all CSS. Use the SWH design system (see below).
+4. Include 8 navigation tabs: Overview · Voice · Email · Chat · Callback · Agent Performance · Recommendations · Trending.
+5. Every section must contain REAL numbers from the CSVs. No placeholder text.
+6. Include a narrative analysis block with key insights and critical/warning/good flags.
+7. Include 3–6 prioritized, actionable recommendations.
+8. Load Chart.js: https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js
+9. Header must link back to: https://swh-careteam.github.io/performance-reports/
+
+SWH DESIGN SYSTEM:
+CSS variables: --navy:#1a2a4a; --navy-deep:#0f1c33; --navy-mid:#243559; --red:#c0202a; --red-light:#fbeaea; --silver-lt:#eef0f4; --white:#ffffff; --bg:#f4f5f8; --ink:#1a1c22; --ink-2:#3a3d48; --ink-3:#6b6e7a; --ink-4:#9ea2ae; --border:#dde0e8; --border-str:#c4c8d4; --amber:#c47a10; --amber-lt:#fef4e0; --green:#1a6e44; --green-lt:#e3f4ec; --blue-acc:#1a5fa8; --blue-lt:#e6eef9;
+
+Key components:
+• Header: white bar, navy logo, red subtitle in uppercase, links back to Reporting Hub
+• Nav tabs: navy-deep background, red bottom border on active, uppercase labels
+• Sections: "§ 01" number in red, large bold title, navy 2px bottom border
+• KPI cards: white bg, 3px color top border (navy/red/amber/green/blue), 36px bold value
+• Tables: navy thead row, striped tbody, compact padding
+• Narrative block: navy-deep (#0f1c33) background, white text, two-column layout
+• Flags list: colored dot indicators (crit=red, warn=amber, good=green, info=blue)
+• Chips: .chip.red/.amber/.green/.blue/.navy/.gray — inline status indicators
+• Rec cards: white, 3px top color border, priority label (urgent/high/med/opp)
+
+TAB JS (embed exactly):
+function showTab(id,e){document.querySelectorAll('.section-wrap').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');if(e&&e.currentTarget)e.currentTarget.classList.add('active');}
+
+STATUS THRESHOLDS:
+• Service Level: ≥80%=good(green) · 60–79%=warn(amber) · <60%=bad(red)
+• Answer Rate: ≥85%=good · 70–84%=warn · <70%=bad
+• Abandon Rate: ≤5%=good · 5–10%=warn · >10%=bad
+• AHT/ACW: flag as anomaly if >2× queue average
+
+Return the complete HTML file starting with <!DOCTYPE html>. Do not truncate any section.`;
+}
+
+
+// ─────────────────────────────────────────────
+// CLAUDE API (streaming)
+// ─────────────────────────────────────────────
+async function callClaude(systemPrompt, messages, onChunk) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': ANTHROPIC_API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 16000,
+      stream: true,
+      system: systemPrompt,
+      messages,
+    }),
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Claude API ${res.status}: ${err}`);
+  }
+
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '', full = '', stopReason = 'end_turn';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split('\n'); buf = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('data: ')) continue;
+      const data = line.slice(6).trim();
+      if (data === '[DONE]') continue;
+      try {
+        const ev = JSON.parse(data);
+        if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') {
+          full += ev.delta.text;
+          if (onChunk) onChunk(ev.delta.text);
+        }
+        if (ev.type === 'message_delta' && ev.delta?.stop_reason) stopReason = ev.delta.stop_reason;
+      } catch {}
+    }
+  }
+  return { text: full, stopReason };
+}
+
+
+// ─────────────────────────────────────────────
+// BUILD PIPELINE
+// ─────────────────────────────────────────────
+async function startBuild() {
+  state.dateStart = document.getElementById('cfg-date-start').value;
+  state.dateEnd   = document.getElementById('cfg-date-end').value;
+
+  goToStep(2);
+  document.getElementById('build-log').innerHTML = '';
+  setProgress(0, 'Initializing…');
+  setStatus('building', 'Building');
+
+  try {
+    setProgress(5, 'Reading files…');
+    log(`${state.files.length} CSV file(s) loaded`, 'info');
+    state.files.forEach(f => log(`  · ${f.name} (${(f.size/1024).toFixed(1)} KB)`, 'dim'));
+
+    const dateLabel = buildDateLabel();
+    log(`Period: ${dateLabel}`, 'info');
+
+    const totalChars = state.files.reduce((a,f) => a + f.content.length, 0);
+    if (totalChars > 400000) log('⚠ Large dataset — trimming files to 50K chars each', 'warn');
+
+    setProgress(10, 'Building prompt…');
+    const sysPrompt = makeSystemPrompt(state.reportType, dateLabel);
+
+    let userMsg = `Generate a ${state.reportType === 'weekly' ? 'Weekly' : 'Monthly'} Performance Report for: ${dateLabel}\n\n=== CSV DATA ===\n\n`;
+    for (const f of state.files) {
+      const content = f.content.length > 50000 ? f.content.slice(0,50000) + '\n[truncated]' : f.content;
+      userMsg += `--- ${f.name} ---\n${content}\n\n`;
+    }
+
+    setProgress(15, 'Sending to Claude…');
+    log('Sending data to Claude…', 'info');
+
+    const messages = [{ role:'user', content: userMsg }];
+    let html = '', chars = 0, lastLog = 0;
+
+    const { stopReason: sr1 } = await callClaude(sysPrompt, messages, chunk => {
+      html += chunk; chars += chunk.length;
+      if (chars - lastLog > 4000) {
+        setProgress(Math.min(88, 15 + (chars/65000)*73), `Generating… (${(chars/1000).toFixed(0)}K chars)`);
+        lastLog = chars;
+      }
+    });
+
+    log(`Pass 1 — ${(html.length/1024).toFixed(1)} KB · stop: ${sr1}`, sr1==='end_turn'?'ok':'warn');
+
+    // Continuation passes if output was truncated
+    let stopReason = sr1, passes = 0;
+    while (stopReason === 'max_tokens' && passes < 5) {
+      passes++;
+      setProgress(Math.min(94, 85+passes*2), `Continuation pass ${passes}…`);
+      log(`── Continuation ${passes} (output truncated) ──`, 'warn');
+
+      const contMsgs = [
+        { role:'user', content: userMsg },
+        { role:'assistant', content: html },
+        { role:'user', content:'Continue the HTML report from exactly where you left off. Do not repeat any content already generated.' }
+      ];
+      let extra = '';
+      const { stopReason: sr } = await callClaude(sysPrompt, contMsgs, chunk => {
+        extra += chunk; html += chunk; chars += chunk.length;
+        setProgress(Math.min(96, 88+passes*2), `Continuing… (${(chars/1000).toFixed(0)}K total)`);
+      });
+      stopReason = sr;
+      log(`Pass ${passes+1} — +${(extra.length/1024).toFixed(1)} KB · stop: ${sr}`, sr==='end_turn'?'ok':'warn');
+    }
+
+    // Ensure valid HTML
+    if (!html.trimStart().startsWith('<!')) {
+      log('⚠ Wrapping output in HTML envelope', 'warn');
+      html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SWH Performance Report</title></head><body>${html}</body></html>`;
+    }
+    if (!html.includes('</html>')) html += '\n</body></html>';
+
+    state.generatedHTML = html;
+    state.publishPath   = buildPublishPath(dateLabel);
+
+    log(`✓ Report complete — ${(html.length/1024).toFixed(1)} KB`, 'ok');
+    log(`✓ Publish path: ${state.publishPath}`, 'ok');
+    setProgress(100, 'Complete!');
+    setStatus('done', 'Done');
+    setTimeout(goToReview, 700);
+
+  } catch (err) {
+    setProgress(0, 'Error');
+    setStatus('error', 'Error');
+    log(`✗ ${err.message}`, 'err');
+  }
+}
+
+
+// ─────────────────────────────────────────────
+// DATE / PATH HELPERS
+// ─────────────────────────────────────────────
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function buildDateLabel() {
+  if (state.reportType === 'weekly') {
+    const s = state.dateStart, e = state.dateEnd;
+    if (s && e) {
+      const sd = new Date(s+'T12:00:00'), ed = new Date(e+'T12:00:00');
+      return `${MON[sd.getMonth()]} ${sd.getDate()} \u2013 ${MON[ed.getMonth()]} ${ed.getDate()}, ${ed.getFullYear()}`;
+    }
+    if (s) { const d = new Date(s+'T12:00:00'); return `Week of ${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; }
+    return 'Current Week';
+  } else {
+    if (state.dateStart) {
+      const d = new Date(state.dateStart+'T12:00:00');
+      return d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    }
+    return 'Current Month';
+  }
+}
+
+function buildPublishPath(dateLabel) {
+  if (state.reportType === 'weekly') {
+    const d = state.dateEnd ? new Date(state.dateEnd+'T12:00:00')
+            : state.dateStart ? new Date(state.dateStart+'T12:00:00') : new Date();
+    const mon = MON[d.getMonth()] + d.getFullYear();
+    const mm  = String(d.getMonth()+1).padStart(2,'0');
+    const dd  = String(d.getDate()).padStart(2,'0');
+    const yyyy = d.getFullYear();
+    return `Weekly Reports/${mon}/${mm}-${dd}/${yyyy}-${mm}-${dd}.html`;
+  } else {
+    const d = state.dateStart ? new Date(state.dateStart+'T12:00:00') : new Date();
+    const mon = MON[d.getMonth()] + d.getFullYear();
+    const mm  = String(d.getMonth()+1).padStart(2,'0');
+    const yyyy = d.getFullYear();
+    return `Monthly Reports/${mon}/${yyyy}-${mm}.html`;
+  }
+}
+
+
+// ─────────────────────────────────────────────
+// REVIEW
+// ─────────────────────────────────────────────
+function goToReview() {
+  document.getElementById('preview-frame').srcdoc = state.generatedHTML;
+  const label = buildDateLabel();
+  document.getElementById('preview-title').textContent =
+    (state.reportType === 'weekly' ? 'Weekly' : 'Monthly') + ' Report \u00b7 ' + label;
+  document.getElementById('publish-path-display').textContent = state.publishPath;
+  document.getElementById('custom-path').value = '';
+  document.getElementById('publish-success-wrap').style.display = 'none';
+  document.getElementById('publish-form-wrap').style.display = 'block';
+  document.getElementById('publish-warn').style.display = 'none';
+  selectApproval('approve');
+  goToStep(3);
+}
+
+function openPreviewNewTab() {
+  const blob = new Blob([state.generatedHTML], {type:'text/html'});
+  window.open(URL.createObjectURL(blob), '_blank');
+}
+
+function downloadReport() {
+  const fname = state.publishPath.split('/').pop() || 'report.html';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([state.generatedHTML],{type:'text/html'}));
+  a.download = fname;
+  a.click();
+}
+
+function selectApproval(choice) {
+  state.approvalChoice = choice;
+  document.getElementById('card-approve').classList.toggle('selected', choice === 'approve');
+  document.getElementById('card-change').classList.toggle('selected', choice === 'change');
+  document.getElementById('change-textarea-wrap').style.display = choice === 'change' ? 'block' : 'none';
+  const btn = document.getElementById('approve-action-btn');
+  btn.textContent = choice === 'approve' ? 'Proceed to Publish \u2192' : 'Submit Changes \u2192';
+  btn.style.background = choice === 'approve' ? 'var(--green)' : 'var(--navy)';
+}
+
+async function handleApprovalAction() {
+  if (state.approvalChoice === 'approve') {
+    goToStep(4);
+  } else {
+    const feedback = document.getElementById('change-feedback').value.trim();
+    if (!feedback) { alert('Please describe the changes you need.'); return; }
+    await requestChanges(feedback);
+  }
+}
+
+
+// ─────────────────────────────────────────────
+// REQUEST CHANGES
+// ─────────────────────────────────────────────
+async function requestChanges(feedback) {
+  goToStep(2);
+  document.getElementById('build-log').innerHTML = '';
+  setProgress(0, 'Preparing revision…');
+  setStatus('building', 'Revising');
+
+  try {
+    log(`Revision request: "${feedback}"`, 'info');
+    setProgress(10, 'Sending revision to Claude…');
+
+    const sysPrompt = `You are a report revision assistant for Served With Honor (SWH) Care Team Operations.
+Apply the following changes to the provided HTML performance report.
+Return the COMPLETE revised HTML — preserve all data, styling, and structure.
+Only modify what was specifically requested. Do not omit or truncate any section.`;
+
+    const messages = [{
+      role: 'user',
+      content: `Current HTML report:\n\n${state.generatedHTML}\n\nRequested changes: ${feedback}`
+    }];
+
+    let revised = '', chars = 0;
+    const { stopReason: sr1 } = await callClaude(sysPrompt, messages, chunk => {
+      revised += chunk; chars += chunk.length;
+      setProgress(Math.min(90, 10+(chars/65000)*80), `Revising… (${(chars/1000).toFixed(0)}K chars)`);
+    });
+
+    log(`Revision — ${(revised.length/1024).toFixed(1)} KB · stop: ${sr1}`, sr1==='end_turn'?'ok':'warn');
+
+    let stopReason = sr1, passes = 0;
+    while (stopReason === 'max_tokens' && passes < 3) {
+      passes++;
+      log(`Continuation ${passes}…`, 'warn');
+      const contMsgs = [
+        { role:'user', content:`Report:\n${state.generatedHTML}\n\nChanges: ${feedback}` },
+        { role:'assistant', content: revised },
+        { role:'user', content:'Continue the revised HTML from where you left off. Do not repeat any content.' }
+      ];
+      let extra = '';
+      const { stopReason: sr } = await callClaude(sysPrompt, contMsgs, chunk => {
+        extra += chunk; revised += chunk;
+        setProgress(Math.min(97,90+passes*2), 'Continuing…');
+      });
+      stopReason = sr;
+      log(`Pass ${passes+1} — +${(extra.length/1024).toFixed(1)} KB · stop: ${sr}`, sr==='end_turn'?'ok':'warn');
+    }
+
+    if (!revised.includes('</html>')) revised += '\n</body></html>';
+    state.generatedHTML = revised;
+    setProgress(100, 'Revision complete!');
+    setStatus('done', 'Done');
+    log('✓ Ready to review', 'ok');
+    setTimeout(goToReview, 700);
+
+  } catch (err) {
+    setProgress(0, 'Error');
+    setStatus('error', 'Error');
+    log(`✗ ${err.message}`, 'err');
+  }
+}
+
+
+// ─────────────────────────────────────────────
+// GITHUB PUBLISH
+// ─────────────────────────────────────────────
+async function doPublish() {
+  const custom   = document.getElementById('custom-path').value.trim();
+  const filePath = custom || state.publishPath;
+  if (!filePath) { alert('No file path set — enter a custom path.'); return; }
+
+  const btn = document.getElementById('publish-btn');
+  btn.disabled = true;
+  btn.textContent = 'Publishing…';
+  document.getElementById('publish-warn').style.display = 'none';
+
+  try {
+    const [owner, repo] = GITHUB_REPO.split('/');
+    const encoded = filePath.split('/').map(encodeURIComponent).join('/');
+    const apiUrl  = `https://api.github.com/repos/${owner}/${repo}/contents/${encoded}`;
+    const headers = {
+      'Authorization': `token ${GITHUB_TOKEN}`,
+      'Accept': 'application/vnd.github.v3+json',
+      'Content-Type': 'application/json',
+    };
+
+    // Get existing SHA if file exists
+    let sha = null;
+    try {
+      const check = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
+      if (check.ok) sha = (await check.json()).sha;
+    } catch {}
+
+    const content = btoa(unescape(encodeURIComponent(state.generatedHTML)));
+    const label   = buildDateLabel();
+    const body    = {
+      message: `${state.reportType === 'weekly' ? 'Weekly' : 'Monthly'} report: ${label} [by ${state.currentUser?.displayName || 'Builder'}]`,
+      content,
+      branch: GITHUB_BRANCH,
+    };
+    if (sha) body.sha = sha;
+
+    const put = await fetch(apiUrl, { method:'PUT', headers, body:JSON.stringify(body) });
+    if (!put.ok) {
+      const e = await put.json().catch(() => ({}));
+      throw new Error(e.message || `HTTP ${put.status}`);
+    }
+
+    const pageUrl = `https://${owner}.github.io/${repo}/${filePath}`;
+    document.getElementById('publish-form-wrap').style.display = 'none';
+    document.getElementById('publish-success-wrap').style.display = 'block';
+    document.getElementById('publish-success-body').textContent =
+      `Published to ${GITHUB_REPO} \u00b7 ${filePath}`;
+    document.getElementById('view-report-link').href = pageUrl;
+
+  } catch (err) {
+    document.getElementById('publish-warn').style.display = 'flex';
+    document.getElementById('publish-warn-msg').textContent = 'Publish failed: ' + err.message;
+    btn.disabled = false;
+    btn.textContent = 'Retry Publish';
+  }
+}
+
+
+// ─────────────────────────────────────────────
+// INIT — default dates
+// ─────────────────────────────────────────────
+(function () {
+  const today = new Date();
+  const dow   = today.getDay();
+  // Most recent Saturday as week end
+  const end   = new Date(today);
+  end.setDate(today.getDate() - (dow === 6 ? 0 : (dow + 1) % 7 === 0 ? 7 : (7 - (6 - dow)) % 7));
+  const start = new Date(end); start.setDate(end.getDate() - 6);
+  const fmt   = d => d.toISOString().slice(0, 10);
+  document.getElementById('cfg-date-start').value = fmt(start);
+  document.getElementById('cfg-date-end').value   = fmt(end);
+})();
+</script>
+</body>
+</html>
